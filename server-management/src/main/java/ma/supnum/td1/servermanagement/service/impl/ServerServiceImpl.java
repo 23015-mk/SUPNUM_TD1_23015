@@ -1,27 +1,20 @@
-package ma.supnum.td1.servermanagement.service.impl;
+package ma.supnum.td1.servermanagement.service;
 
+import lombok.RequiredArgsConstructor;
 import ma.supnum.td1.servermanagement.model.Server;
 import ma.supnum.td1.servermanagement.repository.ServerRepository;
-import ma.supnum.td1.servermanagement.service.ServerService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class ServerServiceImpl implements ServerService {
 
     private final ServerRepository serverRepository;
 
-    public ServerServiceImpl(ServerRepository serverRepository) {
-        this.serverRepository = serverRepository;
-    }
-
     @Override
     public Server createServer(Server server) {
-        // par défaut, un nouveau serveur est arrêté
-        if (server.isStatus() == false) {
-            server.setStatus(false);
-        }
         return serverRepository.save(server);
     }
 
@@ -63,14 +56,11 @@ public class ServerServiceImpl implements ServerService {
 
     @Override
     public void deleteServer(Long id) {
-        Server server = serverRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Server not found"));
-
-        if (server.isStatus()) { // status == true ⇒ running
-            throw new IllegalStateException("Cannot delete a running server");
-        }
-
-        serverRepository.delete(server);
+        serverRepository.deleteById(id);
     }
 
+    @Override
+    public Server getServerById(Long id) {
+        return serverRepository.findById(id).orElse(null);
+    }
 }
